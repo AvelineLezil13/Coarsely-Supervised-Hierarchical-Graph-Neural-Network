@@ -85,20 +85,7 @@ def smoothness_loss(
     max_pairs: int | None = 200000,# subsample pairs if too many (prevents O(T^2) blowup)
     eps: float = 1e-8
 ) -> torch.Tensor:
-    """
-    Enforces: if tract features are similar (cosine similarity >= sim_threshold),
-    then their predictions should be similar.
-
-    Implementation:
-      - Build feature vector per tract
-      - Compute cosine similarity matrix [T,T]
-      - Select all pairs above threshold (excluding diagonal)
-      - Penalize (pred_i - pred_j)^2 averaged over those pairs (and batch)
-
-    Notes:
-      - This is O(T^2) in memory/time; for ~1695 tracts, sim matrix is ~2.9M entries (OK).
-      - max_pairs limits how many pairs are used in the loss if threshold yields too many.
-    """
+    
     # pred: [B,T]
     if pred_tract.dim() == 3:
         pred_tract = pred_tract.squeeze(-1)
@@ -142,7 +129,7 @@ def smoothness_loss(
         return loss
 
     else:
-        # per-batch similarity (more expensive): compute sim per batch item
+        
         # feat: [B,T,F] -> normalize
         feat = feat / (feat.norm(dim=2, keepdim=True) + eps)  # [B,T,F]
         # sim: [B,T,T]
